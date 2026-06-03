@@ -61,7 +61,9 @@ const AllAppointments = () => {
               {
               item.cancelled
                 ? <p className='text-red-400 text-xs font-medium'>Cancelled</p>
-                : <img onClick={() => cancelAppointment(item._id)} className='w-10 cursor-pointer p-2 hover:bg-red-50 rounded-full transition-all' src={assets.cancel_icon} alt="Cancel" />
+                : item.isCompleted
+                  ? <p className='text-green-500 text-xs font-medium'>Completed</p> 
+                  : <img onClick={() => cancelAppointment(item._id)} className='w-10 cursor-pointer p-2 hover:bg-red-50 rounded-full transition-all' src={assets.cancel_icon} alt="Cancel" />
               }
             </div>
               
