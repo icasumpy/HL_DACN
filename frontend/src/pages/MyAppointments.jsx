@@ -1,16 +1,14 @@
-import React, { useContext } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import { AppContext } from '../context/AppContext'
-import { useState } from 'react'
 import axios from 'axios'
 import { toast } from 'react-toastify'
-import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 const MyAppointments = () => {
 
     const { backendUrl, token, getDoctorsData } = useContext(AppContext)
-
     const [appointments, setAppointments] = useState([])
+    const navigate = useNavigate()
 
     const months = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -19,18 +17,14 @@ const MyAppointments = () => {
         return dateArray[0] + " " + months[Number(dateArray[1])] + " " + dateArray[2]
     }
 
-    const navigate = useNavigate()
-
     const getUserApointments = async () => {
         try {
-            // ĐÃ SỬA: Sửa lại headers chính xác
             const { data } = await axios.get(backendUrl + '/api/user/appointments', { headers: { token } })
 
             if (data.success) {
-                setAppointments(data.appointments.reverse())
-                console.log(data.appointments);
+                // Đstyle ĐÃ SỬA: Tạo mảng bản sao [...] rồi mới reverse để tránh lỗi mutate state ngầm
+                setAppointments([...data.appointments].reverse())
             }
-
         } catch (error) {
             console.log(error);
             toast.error(error.message)
@@ -47,7 +41,6 @@ const MyAppointments = () => {
             } else {
                 toast.error(data.message)
             }
-
         } catch (error) {
             console.log(error);
             toast.error(error.message)
@@ -63,7 +56,7 @@ const MyAppointments = () => {
             description: 'Appointment Payment',
             order_id: order.id,
             receipt: order.receipt,
-            handler: async (response) => { // ĐÃ SỬA: "handle" thành "handler" theo đúng tài liệu Razorpay
+            handler: async (response) => {
                 console.log(response)
                 try {
                     const { data } = await axios.post(backendUrl + '/api/user/verifyRazorpay', response, { headers: { token } })
@@ -77,17 +70,13 @@ const MyAppointments = () => {
                 }
             }
         }
-
-        // ĐÃ SỬA: Chữ Pazorpay thành Razorpay đúng chính tả
         const rzp = new window.Razorpay(options)
         rzp.open()
     }
 
-    // ĐÃ SỬA: Đưa toàn bộ logic gọi API thanh toán vào TRONG hàm này
     const appointmentRazorpay = async (appointmentId) => {
         try {
             const { data } = await axios.post(backendUrl + '/api/user/payment-razorpay', { appointmentId }, { headers: { token } })
-
             if (data.success) {
                 initPay(data.order)
             } else {
@@ -106,33 +95,62 @@ const MyAppointments = () => {
     }, [token])
 
     return (
-        <div>
-            <p className='pb-3 mt-12 font-medium text-zinc-700 border-b'>My appointments</p>
-            <div>
-                {appointments.map((item, index) => (
-                    <div className='grid grid-cols-[1fr_2fr] gap-4 sm:flex sm:gap-6 py-2 border-b' key={index}>
-                        <div>
-                            <img className='w-32 bg-indigo-50' src={item.docData.image} alt="" />
+        // Đstyle ĐÃ SỬA: Căn giữa khối, thêm khoảng đệm an toàn padding linh hoạt
+        <div className='w-full max-w-4xl mx-auto p-4 sm:p-6 lg:p-8 animate-fadeIn text-gray-600'>
+            
+            <p className='pb-3 mt-4 text-xl sm:text-2xl font-semibold text-gray-800 border-b border-gray-200 text-center tracking-wide uppercase'>My Appointments</p>            
+            <div className='mt-6 space-y-4'>
+                {appointments && appointments.length > 0 ? (
+                    appointments.map((item, index) => (
+                        // Đstyle ĐÃ SỬA: Biến các hàng dọc thô thành khối thẻ Card trắng đổ bóng nhẹ mềm mại
+                        <div className='flex flex-col sm:flex-row gap-4 sm:gap-6 p-4 bg-white border border-gray-200/80 rounded-xl shadow-sm hover:shadow-md transition-all items-start sm:items-center' key={index}>
+                            
+                            {/* Ảnh bác sĩ */}
+                            <div className='w-28 h-28 sm:w-32 sm:h-32 rounded-lg overflow-hidden bg-indigo-50/60 flex-shrink-0 border border-gray-100 shadow-inner'>
+                                <img className='w-full h-full object-cover' src={item.docData.image} alt={item.docData.name} />
+                            </div>
+                            
+                            {/* Thông tin chi tiết lịch hẹn */}
+                            <div className='flex-1 text-sm text-gray-500 space-y-1 w-full'>
+                                <p className='text-gray-900 font-semibold text-base leading-tight'>{item.docData.name}</p>
+                                <p className='text-xs font-medium text-primary bg-blue-50/50 border border-blue-100/50 px-2 py-0.5 rounded w-fit'>{item.docData.speciality}</p>
+                                
+                                <div className='pt-1.5 text-xs text-gray-400 font-medium'>
+                                  <p className='text-gray-700 font-semibold mb-0.5'>Address:</p>
+                                  <p>{item.docData.address.line1}</p>
+                                  {item.docData.address.line2 && <p>{item.docData.address.line2}</p>}
+                                </div>
+                                
+                                <p className='text-xs pt-1 text-gray-600 font-medium'>
+                                    <span className='text-sm text-gray-800 font-semibold'>Date & Time:</span> <span className='text-primary font-semibold bg-blue-50/30 px-1.5 py-0.5 rounded border border-blue-100/30 ml-0.5'>{slotDateFormat(item.slotDate)}</span> | <span className='text-indigo-600 font-bold'>{item.slotTime}</span>
+                                </p>
+                            </div>
+                            
+                            {/* Cột nhóm nút hành động góc phải */}
+                            <div className='flex flex-col gap-2 w-full sm:w-auto sm:min-w-44 justify-end flex-shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100'>
+                                {!item.cancelled && item.payment && !item.isCompleted && (
+                                    <button className='w-full py-2 border border-green-200 rounded-lg text-green-600 bg-green-50/50 font-semibold text-xs tracking-wide cursor-default'>Paid</button>
+                                )}
+                                {!item.cancelled && !item.payment && !item.isCompleted && (
+                                    <button onClick={() => appointmentRazorpay(item._id)} className='text-xs text-primary font-semibold text-center w-full py-2 border border-primary rounded-lg bg-white hover:bg-primary hover:text-white transition-all duration-300 shadow-sm'>Pay Online</button>
+                                )}
+                                {!item.cancelled && !item.isCompleted && (
+                                    <button onClick={() => cancelAppointment(item._id)} className='text-xs text-gray-500 font-medium text-center w-full py-2 border border-gray-200 rounded-lg bg-white hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-all duration-300 shadow-sm'>Cancel Appointment</button>
+                                )}
+                                {item.cancelled && !item.isCompleted && (
+                                    <button className='w-full py-2 border border-red-200 rounded-lg text-red-500 bg-red-50/40 text-xs font-semibold cursor-default'>Appointment Cancelled</button>
+                                )}
+                                {item.isCompleted && (
+                                    <button className='w-full py-2 border border-green-200 rounded-lg text-green-600 bg-green-50/40 text-xs font-semibold cursor-default'>Completed</button>
+                                )}
+                            </div>
                         </div>
-                        <div className='flex-1 text-sm text-zinc-600'>
-                            {/* ĐÃ SỬA: text-neutral0800 thành text-neutral-800 */}
-                            <p className='text-neutral-800 font-semibold'>{item.docData.name}</p>
-                            <p>{item.docData.speciality}</p>
-                            <p className='text-zinc-700 font-medium mt-1'>Address</p>
-                            <p className='text-xs'>{item.docData.address.line1}</p>
-                            <p className='text-xs'>{item.docData.address.line2}</p>
-                            <p className='text-xs mt-1'><span className='text-sm text-neutral-700 font-medium'>Date & Time:</span> {slotDateFormat(item.slotDate)} | {item.slotTime} </p>
-                        </div>
-                        <div></div>
-                        <div className='flex flex-col gap-2 justify-end'>
-                            {!item.cancelled && item.payment && !item.isCompleted && <button className='sm:min-w-48 py-2 border rounded text-stone-500 bg-indigo-50'>Paid</button>}
-                            {!item.cancelled && !item.payment && !item.isCompleted && <button onClick={() => appointmentRazorpay(item._id)} className='text-sm text-stone-500 text-center sm:min-w-48 py-2 border rounded hover:bg-primary hover:text-white transition-all duration-300'>Pay Online</button>}
-                            {!item.cancelled && !item.isCompleted && <button onClick={() => cancelAppointment(item._id)} className='text-sm text-stone-500 text-center sm:min-w-48 py-2 border rounded hover:bg-red-600 hover:text-white transition-all duration-300'>Cancel Appointment</button>}
-                            {item.cancelled && !item.isCompleted && <button className='sm:min-w-48 py-2 border border-red-500 rounded text-red-500'>Appointment cancelled</button>}
-                            {item.isCompleted && <button className='sm:min-w-48 py-2 border border-green-500 rounded text-green-500'>Completed</button>}
-                        </div>
+                    ))
+                ) : (
+                    <div className='text-center py-16 text-gray-400 font-medium bg-gray-50 rounded-xl border border-dashed border-gray-200'>
+                        You have no scheduled appointments yet.
                     </div>
-                ))}
+                )}
             </div>
         </div>
     )

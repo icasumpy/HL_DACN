@@ -1,19 +1,22 @@
 import React, { useContext, useState } from 'react'
-import {assets} from '../assets/assets'
+import { assets } from '../assets/assets'
 import { AdminContext } from '../context/AdminContext'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import { DoctorContext } from '../context/DoctorContext'
+import { useNavigate } from 'react-router-dom' // SỬA TẠI ĐÂY: Import useNavigate
 
 const Login = () => {
 
-    const [state,setState] = useState('Admin')
+    const [state, setState] = useState('Admin')
 
-    const [email,setEmail] = useState('')
-    const [password,setPassword] = useState('')
+    const [email, setEmail] = useState('')
+    const [password, setPassword] = useState('')
 
-    const {setAToken,backendUrl} = useContext(AdminContext)
-    const {setDToken} = useContext(DoctorContext)
+    const { setAToken, backendUrl } = useContext(AdminContext)
+    const { setDToken } = useContext(DoctorContext)
+
+    const navigate = useNavigate() // SỬA TẠI ĐÂY: Khởi tạo hook useNavigate
 
     const onSubmitHandler = async (event) => {
 
@@ -23,55 +26,62 @@ const Login = () => {
 
             if (state === 'Admin') {
 
-                const {data} = await axios.post(backendUrl + '/api/admin/login',{email,password})
+                const { data } = await axios.post(backendUrl + '/api/admin/login', { email, password })
                 if (data.success) {
-                    localStorage.setItem('aToken',data.token)
+                    localStorage.setItem('aToken', data.token)
                     setAToken(data.token)
+                    toast.success("Admin đăng nhập thành công!")
+                    
+                    // SỬA TẠI ĐÂY: Chuyển hướng sang trang admin-dashboard
+                    navigate('/admin-dashboard') 
                 } else {
                     toast.error(data.message)
                 }
 
             } else {
 
-                const {data} = await axios.post(backendUrl + '/api/doctor/login', {email, password})
+                const { data } = await axios.post(backendUrl + '/api/doctor/login', { email, password })
                 if (data.success) {
-                    localStorage.setItem('dToken',data.token)
+                    localStorage.setItem('dToken', data.token)
                     setDToken(data.token)
-                    console.log(data.token)
+                    toast.success("Bác sĩ đăng nhập thành công!")
+                    
+                    // SỬA TẠI ĐÂY: Tự động chuyển hướng Bác sĩ sang trang doctor-dashboard
+                    navigate('/doctor-dashboard')
                 } else {
                     toast.error(data.message)
                 }
             }
             
         } catch (error) {
-            
+            // SỬA TẠI ĐÂY: Hiện lỗi lên nếu API gặp sự cố sập server hoặc sai router
+            console.log(error)
+            toast.error(error.response?.data?.message || error.message)
         }
 
     }
 
-
-
-  return (
-    <form onSubmit={onSubmitHandler} className='min-h-[80vh] flex items-center'>
-        <div className='flex flex-col gap-3 m-auto items-start p-8 min-w-[340px] sm:min-w-96 border rounded-xl text-[#5E5E5E] text-sm shadow-lg'>
-            <p className='text-2x1 font-semibold m-auto'><span className='text-primary'> {state} </span> Login</p>
-            <div className='w-full'>
-                <p>Email</p>
-                <input onChange={(e)=>setEmail(e.target.value)} value={email} className='border border-[#DADADA] rounded w-full p-2 mt-1' type="email" required />
+    return (
+        <form onSubmit={onSubmitHandler} className='min-h-[80vh] flex items-center'>
+            <div className='flex flex-col gap-3 m-auto items-start p-8 min-w-[340px] sm:min-w-96 border rounded-xl text-[#5E5E5E] text-sm shadow-lg'>
+                <p className='text-2x1 font-semibold m-auto'><span className='text-primary'> {state} </span> Login</p>
+                <div className='w-full'>
+                    <p>Email</p>
+                    <input onChange={(e) => setEmail(e.target.value)} value={email} className='border border-[#DADADA] rounded w-full p-2 mt-1' type="email" required />
+                </div>
+                <div className='w-full'>
+                    <p>Password</p>
+                    <input onChange={(e) => setPassword(e.target.value)} value={password} className='border border-[#DADADA] rounded w-full p-2 mt-1' type="password" required />
+                </div>
+                <button className='bg-primary text-white w-full py-2 rounded-md text-base'>Login</button>
+                {
+                    state === 'Admin'
+                    ? <p>Doctor Login? <span className='text-primary underline cursor-pointer' onClick={() => setState('Doctor')}>Click here</span></p>
+                    : <p>Admin Login? <span className='text-primary underline cursor-pointer' onClick={() => setState('Admin')}>Click here</span></p>
+                }
             </div>
-            <div className='w-full'>
-                <p>Password</p>
-                <input onChange={(e)=>setPassword(e.target.value)} value={password} className='border border-[#DADADA] rounded w-full p-2 mt-1' type="password" required />
-            </div>
-            <button className='bg-primary text-white w-full py-2 rounded-md text-base'>Login</button>
-            {
-                state === 'Admin'
-                ? <p>Doctor Login? <span className='text-primary underline cursor-pointer' onClick={()=>setState('Doctor')}>Click here</span></p>
-                : <p>Admin Login? <span className='text-primary underline cursor-pointer' onClick={()=>setState('Admin')}>Click here</span></p>
-            }
-        </div>
-    </form>
-  )
+        </form>
+    )
 }
 
 export default Login

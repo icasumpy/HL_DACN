@@ -10,6 +10,7 @@ import MyProfile from './pages/MyProfile'
 import Appointment from './pages/Appointment'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+import ChatAssistant from './components/ChatAssistant'
 import { ToastContainer, toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -30,8 +31,9 @@ const App = () => {
         <Route path='/appointment/:docId' element={<Appointment />} />
         </Routes>
       <Footer />
+      <ChatAssistant />
     </div>
   )
 }
 
-export default App
+export default App
