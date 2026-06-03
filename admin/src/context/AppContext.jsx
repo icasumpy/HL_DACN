@@ -6,23 +6,28 @@ const AppContextProvider = (props) => {
 
     const currency = '$'
 
-    const AppContextProvider = (props) => {
+    // ĐÃ SỬA: Xóa bỏ dòng khai báo hàm AppContextProvider trùng lặp ở đây
 
-        const calculateAge = (dob) => {
-            const today = new Date()
-            const birtDate = new Date(dob)
+    const calculateAge = (dob) => {
+        const today = new Date()
+        const birthDate = new Date(dob) // Sửa chính tả nhẹ: birtDate -> birthDate
 
-            let age = today.getFullYear() - birtDate.getFullYear()
-            return age
+        let age = today.getFullYear() - birthDate.getFullYear()
+        
+        // Đoạn này giúp tính tuổi chính xác hơn theo ngày tháng hiện tại (nếu cần)
+        const monthDiff = today.getMonth() - birthDate.getMonth()
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+            age--
         }
+        
+        return age
+    }
 
-        const months = ["","Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    const months = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-        const slotDateFormat = (slotDate) => {
-            const dateArray = slotDate.split('_')
-            return dateArray[0]+" "+ months[Number(dateArray[1])] + " " + dateArray[2]
-        }
-
+    const slotDateFormat = (slotDate) => {
+        const dateArray = slotDate.split('_')
+        return dateArray[0] + " " + months[Number(dateArray[1])] + " " + dateArray[2]
     }
 
     const value = {
@@ -36,7 +41,6 @@ const AppContextProvider = (props) => {
             {props.children}
         </AppContext.Provider>
     )
-
 }
 
 export default AppContextProvider
