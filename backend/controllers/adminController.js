@@ -173,11 +173,98 @@ const adminDashboard = async (req, res) => {
     }
 }
 
+// API approve VietQR payment (Admin xác nhận đã nhận chuyển khoản)
+const approvePayment = async (req, res) => {
+    try {
+        const { appointmentId } = req.body
+        const appointment = await appointmentModel.findById(appointmentId)
+
+        if (!appointment) {
+            return res.json({ success: false, message: 'Appointment not found' })
+        }
+
+        await appointmentModel.findByIdAndUpdate(appointmentId, {
+            payment: true,
+            pendingPayment: false
+        })
+
+        res.json({ success: true, message: 'Payment approved successfully' })
+
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, message: error.message })
+    }
+}
+
+// API update doctor info
+const updateDoctor = async (req, res) => {
+    try {
+        const { docId, name, email, password, experience, fees, about, speciality, degree, address1, address2 } = req.body
+
+        if (!docId) {
+            return res.json({ success: false, message: 'Doctor ID is required' })
+        }
+
+        const updateData = {
+            name,
+            email,
+            experience,
+            fees: Number(fees),
+            about,
+            speciality,
+            degree,
+            address: { line1: address1, line2: address2 }
+        }
+
+        // Chỉ cập nhật password nếu Admin nhập mật khẩu mới (không bỏ trống)
+        if (password && password.trim() !== '') {
+            const salt = await bcrypt.genSalt(10)
+            updateData.password = await bcrypt.hash(password, salt)
+        }
+
+        // Nếu có ảnh mới upload lên cloudinary
+        if (req.file) {
+            const imageUpload = await cloudinary.uploader.upload(req.file.path, { resource_type: 'image' })
+            updateData.image = imageUpload.secure_url
+        }
+
+        await doctorModel.findByIdAndUpdate(docId, updateData)
+
+        res.json({ success: true, message: 'Doctor updated successfully' })
+
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, message: error.message })
+    }
+}
+
+// API delete doctor
+const deleteDoctor = async (req, res) => {
+    try {
+        const { docId } = req.body
+
+        if (!docId) {
+            return res.json({ success: false, message: 'Doctor ID is required' })
+        }
+
+        await doctorModel.findByIdAndDelete(docId)
+
+        res.json({ success: true, message: 'Doctor deleted successfully' })
+
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, message: error.message })
+    }
+}
+
 export {
     addDoctor,
     loginAdmin,
     allDoctors,
     appointmentsAdmin,
     appointmentCancel,
-    adminDashboard
+    adminDashboard,
+    approvePayment,
+    updateDoctor,
+    deleteDoctor
 }

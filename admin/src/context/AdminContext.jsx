@@ -72,6 +72,25 @@ const AdminContextProvider = (props) => {
         }
     }
 
+    // Duyệt thanh toán VietQR của bệnh nhân (Admin xác nhận đã nhận tiền)
+    const approveVietQR = async (appointmentId) => {
+        try {
+            const { data } = await axios.post(
+                backendUrl + '/api/admin/approve-payment',
+                { appointmentId },
+                { headers: { aToken } }
+            )
+            if (data.success) {
+                toast.success('✅ Đã duyệt thanh toán thành công!')
+                getAllAppointments()
+            } else {
+                toast.error(data.message)
+            }
+        } catch (error) {
+            toast.error(error.message)
+        }
+    }
+
     const getDashData = async () => {
         try {
             const { data } = await axios.get(backendUrl + '/api/admin/dashboard', { headers: { aToken } })
@@ -93,6 +112,7 @@ const AdminContextProvider = (props) => {
         appointments, setApointments,
         getAllAppointments,
         cancelAppointment,
+        approveVietQR,
         dashData, getDashData
     }
 

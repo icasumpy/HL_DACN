@@ -11,6 +11,7 @@ const appoitmentSchema = new mongoose.Schema({
     date: {type: Number, required: true },
     cancelled: {type: Boolean, required: false },
     payment: {type: Boolean, required: false },
+    pendingPayment: {type: Boolean, required: false, default: false },  // VietQR: chờ admin duyệt
     isCompleted: {type: Boolean, required: false },
 })
 

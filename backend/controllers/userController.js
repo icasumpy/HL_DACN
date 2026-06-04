@@ -286,4 +286,44 @@ const verifyRazorpay = async (req, res) => {
     }
 }
 
-export { registerUser, loginUser, getProfile, updateProfile, bookAppointment, listAppointment, cancelAppointment, paymentRazorpay, verifyRazorpay }
+//API to confirm VietQR bank transfer (set pendingPayment = true, wait for admin approval)
+const confirmVietQR = async (req, res) => {
+    try {
+        const { userId, appointmentId } = req.body
+
+        const appointmentData = await appointmentModel.findById(appointmentId)
+
+        if (!appointmentData) {
+            return res.json({ success: false, message: 'Appointment not found' })
+        }
+
+        // Bảo vệ: chỉ chủ sở hữu lịch hẹn mới được confirm
+        if (appointmentData.userId !== userId) {
+            return res.json({ success: false, message: 'Unauthorized action' })
+        }
+
+        if (appointmentData.cancelled) {
+            return res.json({ success: false, message: 'Appointment was cancelled' })
+        }
+
+        if (appointmentData.payment) {
+            return res.json({ success: false, message: 'Appointment already paid' })
+        }
+
+        // Đánh dấu chờ duyệt thanh toán
+        // Để DEMO nhanh: set payment: true luôn
+        // Để production: set pendingPayment: true, admin vào duyệt sau
+        await appointmentModel.findByIdAndUpdate(appointmentId, {
+            pendingPayment: true,
+            // payment: true  // ← Bỏ comment dòng này nếu muốn duyệt tự động
+        })
+
+        res.json({ success: true, message: 'Payment confirmation received. Waiting for admin approval.' })
+
+    } catch (error) {
+        console.log(error)
+        res.json({ success: false, message: error.message })
+    }
+}
+
+export { registerUser, loginUser, getProfile, updateProfile, bookAppointment, listAppointment, cancelAppointment, paymentRazorpay, verifyRazorpay, confirmVietQR }
