@@ -70,17 +70,14 @@ const AddDoctor = () => {
         }
 
     return (
-        // ĐẢ SỬA: Thay m-5 thành mx-auto để căn giữa layout, giới hạn max-w-5xl cho cân đối
         <form onSubmit={onSubmitHandler} className='w-full max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 animate-fadeIn text-gray-600'>
 
-            {/* ĐOẠN ĐÃ SỬA: Đưa tiêu đề ra chính giữa trang, viết hoa rành mạch */}
             <p className='pb-3 mt-4 text-xl sm:text-2xl font-semibold text-gray-800 border-b border-gray-200 text-center tracking-wide uppercase'>
                 Add Doctor
             </p>
 
             <div className='bg-white p-6 sm:p-8 border border-gray-200 rounded-xl shadow-sm mt-6 max-h-[85vh] overflow-y-auto space-y-6'>
                 
-                {/* KHỐI TẢI ẢNH ĐẠI DIỆN */}
                 <div className='flex items-center gap-4 text-gray-500 bg-gray-50/60 p-4 rounded-xl border border-gray-100 w-fit shadow-inner'>
                     <label htmlFor="doc-img" className='relative block cursor-pointer group rounded-full overflow-hidden w-16 h-16 bg-white border border-gray-200 shadow-sm'>
                         <img className='w-full h-full object-cover group-hover:scale-105 transition-transform duration-300' src={docImg ? URL.createObjectURL(docImg) : assets.upload_area} alt="Upload area" />
@@ -89,10 +86,8 @@ const AddDoctor = () => {
                     <p className='text-xs font-medium text-gray-400 leading-tight'>Upload doctor <br /><span className='text-gray-600 font-semibold text-sm'>profile picture</span></p>
                 </div>
 
-                {/* KHỐI ĐIỀN THÔNG TIN HAI BÊN */}
                 <div className='flex flex-col lg:flex-row items-start gap-6 sm:gap-10 text-sm'>
                     
-                    {/* CỘT BÊN TRÁI */}
                     <div className='w-full lg:flex-1 flex flex-col gap-4.5 space-y-4'>
                         <div className='flex flex-col gap-1.5'>
                             <p className='font-medium text-gray-700'>Doctor Name</p>
@@ -131,11 +126,9 @@ const AddDoctor = () => {
                         </div>
                     </div>
 
-                    {/* CỘT BÊN PHẢI */}
                     <div className='w-full lg:flex-1 flex flex-col gap-4.5 space-y-4'>
                         <div className='flex flex-col gap-1.5'>
                             <p className='font-medium text-gray-700'>Speciality</p>
-                            {/* ĐÃ SỬA: Bổ sung thuộc tính value={speciality} bị thiếu để đồng bộ trạng thái khi form reset */}
                             <select onChange={(e) => setSpeciality(e.target.value)} value={speciality} className='h-10 border border-gray-300 bg-white rounded-lg px-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all shadow-sm font-medium text-gray-700 cursor-pointer'>
                                 <option value="General physician">General physician</option>
                                 <option value="Gynecologist">Gynecologist</option>

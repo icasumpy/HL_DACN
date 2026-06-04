@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken'
 import appointmentModel from "../models/appointmentModel.js"
 
 // API bật/tắt trạng thái hiển thị của bác sĩ từ trang Admin
-const changeAvailablity = async (req, res) => { // ĐÃ SỬA: Thay 'requestAnimationFrame' thành 'req'
+const changeAvailablity = async (req, res) => { 
     try {
         const { docId } = req.body
 
